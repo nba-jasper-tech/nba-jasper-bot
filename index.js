@@ -88,7 +88,7 @@ async function startBot() {
     version,
     auth: state,
     logger,
-    browser: config.browserIdentity, // Desktop (Mac) by default
+    browser: config.browserIdentity, // Safari (Mac) by default
     markOnlineOnConnect: true,
     // Long-life socket options: protocol keep-alive ping, bounded
     // connect/query timeouts, full-history sync test (saves RAM/disk).
