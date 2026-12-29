@@ -292,7 +292,7 @@ setInterval(()=>{if($('page-home').classList.contains('active')){loadStats();loa
 // pairing
 function setMethod(m){method=m;$('methodCode').classList.toggle('on',m==='code');$('methodQr').classList.toggle('on',m==='qr');$('pairBtn').textContent=m==='qr'?'⚡ Generate QR Code':'⚡ Generate Pairing Code'}
 $('methodCode').onclick=()=>setMethod('code');$('methodQr').onclick=()=>setMethod('qr');
-function deviceHint(){return 'mac-chrome'}
+function deviceHint(){return 'mac-desktop'}
 function pairStatus(t,c){$('pairStatus').textContent=t;$('pairStatus').className='status '+(c||'')}
 function normalizeNumber(raw){let n=String(raw||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(/^0\d{10}$/.test(n))n='234'+n.slice(1);else if(/^2340\d{10}$/.test(n))n='234'+n.slice(4);return n}
 function clearShownCode(){$('codeText').textContent='--------';$('codeText').style.display='none';$('qrImg').style.display='none';$('copyBtn').style.display='none'}
