@@ -97,7 +97,7 @@ async function startBot() {
     defaultQueryTimeoutMs: 60000,
     retryRequestDelayMs: 1000,
     maxMsgRetryCount: 5,
-    syncFullHistory: false, shouldSyncHistoryMessage: ({ syncType }) => syncType !== 2,
+    syncFullHistory: false, shouldSyncHistoryMessage: () => false,
     generateHighQualityLinkPreview: false,
   });
   sock = current;
