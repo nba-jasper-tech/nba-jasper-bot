@@ -7,7 +7,7 @@ const cmd = (name, aliases, desc, run) => ({ name, aliases, category: 'STORE', d
 
 export default [
   cmd('store', ['catalog'], 'Store menu + prices', async (ctx) => ctx.reply(storeMenu())),
-  cmd('sensitivity', ['sensi', 'sens'], 'Sensitivity setup ₦5,000', async (ctx) => ctx.reply(sensitivityText())),
+  cmd('sensitivity', ['sensi', 'sens'], 'Sensitivity setup Medium ₦2,000 / High ₦7,000', async (ctx) => ctx.reply(sensitivityText())),
   // In a group, .rank @user shows that member's tenure rank; plain .rank
   // (and private chat) keeps the store Rank Up Deal.
   cmd('rank', ['rankup'], 'Rank Up Deal ₦50/star (in a group: .rank @user = member rank)', async (ctx) => {
