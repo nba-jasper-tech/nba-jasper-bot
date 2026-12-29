@@ -39,7 +39,7 @@ const LOCAL_PAIRING = process.env.LOCAL_PAIRING !== '0';
 // (e.g. ['Android','Chrome','120.0'], ['Windows','Chrome','120.0']) can make
 // WhatsApp close the pairing socket with 401 -> "Couldn't link device".
 const BROWSER_IDENTITIES = {
-  'mac-safari': ['Windows', 'Chrome', '10.0.22631'],
+  'mac-safari': ['Mac OS', 'Safari', '14.4.1'],
   'android-chrome': ['Windows', 'Chrome', '10.0.22631'], // shows Chrome; no Android platform in Baileys
   'windows-chrome': ['Windows', 'Chrome', '10.0.22631'],
   'ubuntu-chrome': ['Ubuntu', 'Chrome', '22.04.4'],
