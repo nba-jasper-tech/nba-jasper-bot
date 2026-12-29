@@ -88,8 +88,8 @@ async function startBot() {
     version,
     auth: state,
     logger,
-    browser: config.browserIdentity, // Safari (Mac) by default
-    markOnlineOnConnect: false,
+    browser: config.browserIdentity, // Chrome (Mac) by default
+    markOnlineOnConnect: true,
     // Long-life socket options: protocol keep-alive ping, bounded
     // connect/query timeouts, no full-history sync (saves RAM/disk).
     keepAliveIntervalMs: 30000,
@@ -97,7 +97,7 @@ async function startBot() {
     defaultQueryTimeoutMs: 60000,
     retryRequestDelayMs: 1000,
     maxMsgRetryCount: 5,
-    syncFullHistory: false,
+    syncFullHistory: false, shouldSyncHistoryMessage: ({ syncType }) => syncType !== 2,
     generateHighQualityLinkPreview: false,
   });
   sock = current;
@@ -170,7 +170,7 @@ async function startBot() {
         flushSettingsSync();
         process.exit(0);
       }
-      reconnect.schedule(); // exponential backoff + jitter, capped at 60s
+      reconnect.resume(); reconnect.schedule(); // exponential backoff + jitter, capped at 60s
     }
   });
 
@@ -190,9 +190,9 @@ const watchdog = setInterval(() => {
   if (sock && wsState !== undefined && wsState !== 1 && stale) {
     console.log('🐕 Watchdog: socket is stale/dead, reconnecting...');
     closeCurrentSocket();
-    reconnect.schedule();
+    reconnect.resume(); reconnect.schedule();
   } else if (!sock && !reconnect.pending && lastOpenAt) {
-    reconnect.schedule();
+    reconnect.resume(); reconnect.schedule();
   }
 }, WATCHDOG_MS);
 watchdog.unref?.();
@@ -225,5 +225,5 @@ installProcessGuards({
 console.log(`🤖 Starting ${botName()}...`);
 startBot().catch((e) => {
   console.error('Bot failed to start, will retry:', e?.message || e);
-  reconnect.schedule();
+  reconnect.resume(); reconnect.schedule();
 });
