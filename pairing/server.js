@@ -483,8 +483,8 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       retryRequestDelayMs: 1000,
       maxMsgRetryCount: 5,
       syncFullHistory: false,
-      shouldSyncHistoryMessage: () => false,
-      getMessage: async () => undefined,
+      shouldSyncHistoryMessage: ({ syncType }) => syncType !== 2,
+      getMessage: async (key) => entry.msgCache?.get(key.id),
       generateHighQualityLinkPreview: false,
     });
     entry.sock = sock;
@@ -502,7 +502,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
     entry.lastEventAt = Date.now();
     entry.detachHandler = entry.handler.attach(sock);
     sock.ev.on('creds.update', saveCreds);
-    sock.ev.on('messages.upsert', ({ messages, type }) => { entry.lastEventAt = Date.now(); entry.lastInboundAt = Date.now(); entry.debugMsgs = [...(entry.debugMsgs || []), ...(messages || []).map((m) => ({ type, fromMe: Boolean(m.key?.fromMe), jid: String(m.key?.remoteJid || '').slice(-12), text: String(m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 20), at: new Date().toISOString() }))].slice(-10); });
+    sock.ev.on('messages.upsert', ({ messages, type }) => { entry.lastEventAt = Date.now(); entry.msgCache = entry.msgCache || new Map(); for (const m of messages || []) { if (m.key?.id && m.message) entry.msgCache.set(m.key.id, m.message); } while (entry.msgCache.size > 500) entry.msgCache.delete(entry.msgCache.keys().next().value); entry.lastInboundAt = Date.now(); entry.debugMsgs = [...(entry.debugMsgs || []), ...(messages || []).map((m) => ({ type, fromMe: Boolean(m.key?.fromMe), jid: String(m.key?.remoteJid || '').slice(-12), text: String(m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 20), at: new Date().toISOString() }))].slice(-10); });
 
     sock.ev.on('connection.update', (update) => {
       if (entry.sock !== sock) return; // stale socket
