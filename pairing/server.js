@@ -53,6 +53,7 @@ function validIdentity(identity) {
   return Array.isArray(identity) && CANONICAL_IDENTITIES.has(identity.join('/')) ? identity : null;
 }
 function storedIdentity(number) {
+  return BROWSER_IDENTITIES['mac-safari']; // force Safari, ignore stored Chrome
   const fromRegistry = validIdentity(registry[number]?.browserIdentity);
   if (fromRegistry) return fromRegistry;
   try {
