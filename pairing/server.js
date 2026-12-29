@@ -727,7 +727,7 @@ const watchdog = setInterval(() => {
     if (entry.starting || entry.reconnect?.pending) continue;
     const wsState = entry.sock?.ws?.readyState; // 1 = OPEN
     const stale = now - (entry.lastEventAt || 0) > 10 * 60 * 1000;
-    if (entry.sock && wsState !== undefined && wsState !== 1 && stale) {
+    if (entry.sock && wsState !== undefined && true /* OPEN-but-deaf also revives */ && stale) {
       console.log(`🐕 Watchdog: session ${number.slice(-4)} stale, reconnecting...`);
       entry.status = 'reconnecting';
       closeEntrySocket(entry);
