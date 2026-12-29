@@ -726,7 +726,7 @@ const watchdog = setInterval(() => {
     if (['code_ready', 'qr_ready'].includes(entry.status) && entry.pairExpiresAt > now) continue; // user entering code
     if (entry.starting || entry.reconnect?.pending) continue;
     const wsState = entry.sock?.ws?.readyState; // 1 = OPEN
-    const stale = now - (entry.lastEventAt || 0) > 10 * 60 * 1000;
+    const stale = now - (entry.lastInboundAt || entry.lastEventAt || 0) > 5 * 60 * 1000 && now - (entry.lastOpenAt || 0) > 5 * 60 * 1000;
     if (entry.sock && wsState !== undefined && true /* OPEN-but-deaf also revives */ && stale) {
       console.log(`🐕 Watchdog: session ${number.slice(-4)} stale, reconnecting...`);
       entry.status = 'reconnecting';
