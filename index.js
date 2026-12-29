@@ -187,7 +187,7 @@ const watchdog = setInterval(() => {
   if (shuttingDown || reconnect.pending) return;
   const wsState = sock?.ws?.readyState; // 1 = OPEN
   const stale = Date.now() - lastEventAt > STALE_MS;
-  if (sock && wsState !== undefined && wsState !== 1 && stale) {
+  if (sock && wsState !== undefined && true /* OPEN-but-deaf also revives */ && stale) {
     console.log('🐕 Watchdog: socket is stale/dead, reconnecting...');
     closeCurrentSocket();
     reconnect.resume(); reconnect.schedule();
