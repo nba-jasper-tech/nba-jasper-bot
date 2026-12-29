@@ -184,4 +184,17 @@ export default [
     ];
     return ctx.reply(pick(greetings), { mentions: [target] });
   }),
+  cmd('reply', [], 'FUN', 'Gentle noble reply to a quoted message', async (ctx) => {
+    const target = targetJids(ctx)[0];
+    if (!target) return ctx.reply('Quote a message and type .reply');
+    const replies = [
+      `With all due respect @${numberOf(target)} 🌹 thank you for your kind words. May your day be filled with peace and grace.`,
+      `I hear you, @${numberOf(target)} ✨ and I truly appreciate you sharing that. Wishing you nothing but goodness.`,
+      `Thank you kindly, @${numberOf(target)} 💐 Your message is received with gratitude and respect.`,
+      `Well said, @${numberOf(target)} 👑 May honor and favor follow you in all you do.`,
+      `With a grateful heart, @${numberOf(target)} 🙏 I wish you calm, strength, and every good thing.`,
+      `You are appreciated, @${numberOf(target)} 🌟 Thank you for speaking with such grace.`,
+    ];
+    return ctx.reply(pick(replies), { mentions: [target] });
+  }),
 ];
