@@ -14,7 +14,7 @@ export const config = {
   prefix: process.env.PREFIX || '.',
   mode: (process.env.MODE || 'private').toLowerCase(), // private | self | public
   pairingNumber: normalizeNumber(process.env.PAIRING_NUMBER || ''),
-  channelLink: process.env.CHANNEL_LINK || '', // official WhatsApp updates channel
+  channelLink: process.env.CHANNEL_LINK || 'https://whatsapp.com/channel/0029VbEYnaC7z4kcIICsxl40', // official WhatsApp updates channel
   openaiKey: process.env.OPENAI_API_KEY || '',
   openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini',
   // WhatsApp linked-device identity shown in Linked devices.
