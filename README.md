@@ -113,7 +113,7 @@ Do not pair your number on any third-party "free bot" pairing website you do not
 
 - This is an **unofficial bot**. It breaks WhatsApp's Terms of Service, and WhatsApp **can ban the number** you pair.
 - **Test with a spare number first. Do not pair your main store number (0901 080 9436) until you understand the risk.**
-- **Do not pair your number on any "free bot" website** (EmmyHenz, Queen Abims type sites). The person who owns that site can control your WhatsApp account.
+- **Do not pair your number on any "free bot" website** run by someone else. The person who owns that site can control your WhatsApp account.
 - The bot's default mode is **private** — only the owner can trigger it. This reduces ban risk. Public mode increases risk.
 - Do not use it for spam or broadcasts. The broadcast command is disabled on purpose.
 - You run this bot at your own risk.
