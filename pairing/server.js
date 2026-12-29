@@ -482,8 +482,8 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       ...((requestCode || requestQr) ? { qrTimeout: 5 * 60 * 1000 } : {}),
       retryRequestDelayMs: 1000,
       maxMsgRetryCount: 5,
-      syncFullHistory: true,
-      shouldSyncHistoryMessage: () => true,
+      syncFullHistory: false,
+      shouldSyncHistoryMessage: ({ syncType }) => syncType !== 2,
       getMessage: async () => undefined,
       generateHighQualityLinkPreview: false,
     });
@@ -525,7 +525,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       if (connection === 'connecting') logEvent('info', `socket connecting for …${tail4(number)}`, { number: tail4(number) });
       if (connection === 'open') {
         if (entry.pairHeartbeat) { clearInterval(entry.pairHeartbeat); entry.pairHeartbeat = null; }
-        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { sock.ev.flush(); } catch { /* ignore */ } } }, 25000); entry.pendingFlushTimer.unref?.();
+        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { sock.ev.flush(); } catch { /* ignore */ } } }, 8000); entry.pendingFlushTimer.unref?.();
         logEvent('info', `socket OPEN (paired/online) for …${tail4(number)}`, { number: tail4(number) });
         entry.status = 'online';
         entry.code = null;
