@@ -44,7 +44,7 @@ function cachedMenu(mode) {
   return hit;
 }
 
-export function menuHeaderText(mode) {
+export function menuHeaderText(mode = 'private') {
   const hit = cachedMenu(mode);
   if (hit.header) return hit.header;
   hit.header = `╔════════◇◆◇═══════╗
@@ -61,7 +61,7 @@ Every command is listed below — just type the command you want.`;
 
 // Full menu: every category and every command in one straight list.
 // No numbering and no reply-with-a-number step.
-export function menuText(startedAt, mode) {
+export function menuText(startedAt, mode = 'private') {
   const hit = cachedMenu(mode);
   if (hit.full) return hit.full;
   const p = prefix();
