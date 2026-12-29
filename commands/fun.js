@@ -171,9 +171,9 @@ export default [
       return img ? sendImage(ctx, img, caption) : ctx.reply(caption);
     } catch { return ctx.reply('⚡ Pokémon not found. Try .pokemon pikachu'); }
   }),
-  cmd('greetwife', ['greetgirlfriend', 'mywife', 'mygirlfriend'], 'FUN', 'Sweet greeting for your wife or girlfriend', async (ctx) => {
+  cmd('greetbabe', ['greetwife', 'greetgirlfriend', 'mywife', 'mygirlfriend'], 'FUN', 'Sweet greeting for your wife or girlfriend', async (ctx) => {
     const target = targetJids(ctx)[0];
-    if (!target) return ctx.reply('Usage: .greetwife @person');
+    if (!target) return ctx.reply('Usage: .greetbabe @person');
     const greetings = [
       `Hello my love @${numberOf(target)} 💖 You are the sweetest part of my day, and I am so grateful for you.`,
       `Good day, my beautiful queen @${numberOf(target)} 👑 Your smile makes everything brighter. I love you!`,
