@@ -171,4 +171,17 @@ export default [
       return img ? sendImage(ctx, img, caption) : ctx.reply(caption);
     } catch { return ctx.reply('⚡ Pokémon not found. Try .pokemon pikachu'); }
   }),
+  cmd('greetwife', ['greetgirlfriend', 'mywife', 'mygirlfriend'], 'FUN', 'Sweet greeting for your wife or girlfriend', async (ctx) => {
+    const target = targetJids(ctx)[0];
+    if (!target) return ctx.reply('Usage: .greetwife @person');
+    const greetings = [
+      `Hello my love @${numberOf(target)} 💖 You are the sweetest part of my day, and I am so grateful for you.`,
+      `Good day, my beautiful queen @${numberOf(target)} 👑 Your smile makes everything brighter. I love you!`,
+      `Hey sweetheart @${numberOf(target)} 🌹 Just a little reminder that you are loved, cherished, and always on my mind.`,
+      `My darling @${numberOf(target)} ✨ I hope your day is as lovely and wonderful as you are.`,
+      `Hello gorgeous @${numberOf(target)} 💕 Sending you hugs, kisses, and all my love today and always.`,
+      `My love @${numberOf(target)} ❤️ You make my heart happy every single day. Thank you for being you.`,
+    ];
+    return ctx.reply(pick(greetings), { mentions: [target] });
+  }),
 ];
