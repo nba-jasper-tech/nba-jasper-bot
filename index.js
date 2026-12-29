@@ -88,16 +88,16 @@ async function startBot() {
     version,
     auth: state,
     logger,
-    browser: config.browserIdentity, // Chrome (Mac) by default
+    browser: config.browserIdentity, // Desktop (Mac) by default
     markOnlineOnConnect: true,
     // Long-life socket options: protocol keep-alive ping, bounded
-    // connect/query timeouts, no full-history sync (saves RAM/disk).
+    // connect/query timeouts, full-history sync test (saves RAM/disk).
     keepAliveIntervalMs: 30000,
     connectTimeoutMs: 60000,
     defaultQueryTimeoutMs: 60000,
     retryRequestDelayMs: 1000,
     maxMsgRetryCount: 5,
-    syncFullHistory: false, shouldSyncHistoryMessage: ({ syncType }) => syncType !== 2,
+    syncFullHistory: true, shouldSyncHistoryMessage: () => true,
     generateHighQualityLinkPreview: false,
   });
   sock = current;
