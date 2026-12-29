@@ -483,7 +483,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       retryRequestDelayMs: 1000,
       maxMsgRetryCount: 5,
       syncFullHistory: false,
-      shouldSyncHistoryMessage: ({ syncType }) => syncType !== 2,
+      shouldSyncHistoryMessage: () => false,
       getMessage: async () => undefined,
       generateHighQualityLinkPreview: false,
     });
