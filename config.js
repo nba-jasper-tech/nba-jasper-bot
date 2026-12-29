@@ -18,10 +18,10 @@ export const config = {
   openaiKey: process.env.OPENAI_API_KEY || '',
   openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini',
   // WhatsApp linked-device identity shown in Linked devices.
-  // Default: Chrome (Mac). Override with BROWSER_OS/BROWSER_NAME/BROWSER_VERSION.
+  // Default: Desktop (Mac). Override with BROWSER_OS/BROWSER_NAME/BROWSER_VERSION.
   browserIdentity: [
     process.env.BROWSER_OS || 'Mac OS',
-    process.env.BROWSER_NAME || 'Chrome',
+    process.env.BROWSER_NAME || 'Desktop',
     process.env.BROWSER_VERSION || '14.4.1', // canonical Baileys Browsers.macOS tuple
   ],
 
