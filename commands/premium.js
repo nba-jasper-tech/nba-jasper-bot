@@ -16,7 +16,7 @@ Features other bots cannot match:
 🤖 Pro AI assistant (.aipro) · Free Fire coach plan (.ffcoach)
 💬 Business auto-replies with your own keywords (.setreply)
 ⏰ Scheduled messages (.schedule) · Custom menu name/text (.custommenu)
-🔖 Saved messages vault (.save/.saved) · Price alerts (.pricealert)
+🔖 Price alerts (.pricealert)
 ✨ Premium sticker styles (.premiumsticker) · Multi-voice TTS (.voice)
 ✅ Blue tick read receipts (.bluetick gc/private on/off) — senders see blue ticks, separately for group and private chats
 👻 Ghost mode (.ghost on/off) — read without blue ticks, never show online, no typing\n👁️ Receipt watch (.receiptwatch on/off) — get a private alert when your message is delivered/read (best effort: WhatsApp may not send read events if read receipts are off, so it is not guaranteed)
@@ -194,7 +194,7 @@ export default [
     saveSettings();
     return ctx.reply(`🎨 Custom menu saved. Send .menu to see *${name}*.`);
   }, premiumOnly),
-  cmd('save', ['vault'], 'Save a message to your vault (premium)', async (ctx) => {
+  cmd('save', ['vault'], 'Save a message to your vault', async (ctx) => {
     const quoted = ctx.msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
     const text = ctx.text || quoted?.conversation || quoted?.extendedTextMessage?.text || '';
     if (!text) return ctx.reply('Usage: .save Important note — or reply to a message with .save');
@@ -202,23 +202,17 @@ export default [
     s.saved[ctx.sender] ||= [];
     s.saved[ctx.sender].push({ text, at: new Date().toISOString() });
     saveSettings();
-    return ctx.reply(`🔖 Saved to your vault (${s.saved[ctx.sender].length} items). See .saved`);
-  }, premiumOnly),
-  cmd('saved', ['mysaved'], 'Show saved messages (premium)', async (ctx) => {
+    return ctx.reply(`🔖 Saved to your vault (${s.saved[ctx.sender].length} items). See .saved`); }, { category: 'GENERAL', premium: false }), cmd('saved', ['mysaved'], 'Show saved messages', async (ctx) => {
     const items = loadSettings().saved[ctx.sender] || [];
     return ctx.reply(items.length
       ? `🔖 *Saved Vault*\n${items.map((i, n) => `${n + 1}. ${i.text}`).join('\n')}\n\nDelete one: .delsaved 1`
-      : 'Your vault is empty. Save with .save <text>');
-  }, premiumOnly),
-  cmd('delsaved', [], 'Delete a saved message (premium)', async (ctx) => {
+      : 'Your vault is empty. Save with .save <text>'); }, { category: 'GENERAL', premium: false }), cmd('delsaved', [], 'Delete a saved message', async (ctx) => {
     const items = loadSettings().saved[ctx.sender] || [];
     const index = parseInt(ctx.args[0], 10) - 1;
     if (!(index >= 0 && index < items.length)) return ctx.reply('Usage: .delsaved 1');
     items.splice(index, 1);
     saveSettings();
-    return ctx.reply('✅ Deleted from your vault.');
-  }, premiumOnly),
-  cmd('ffcoach', ['coach', 'sensicoach'], 'Free Fire coaching plan (premium)', async (ctx) => {
+    return ctx.reply('✅ Deleted from your vault.'); }, { category: 'GENERAL', premium: false }), cmd('ffcoach', ['coach', 'sensicoach'], 'Free Fire coaching plan (premium)', async (ctx) => {
     const detail = ctx.text || 'general player';
     const dpi = pick([480, 520, 560, 600]);
     return ctx.reply(`🎯 *Free Fire Coach Plan — ${detail}*
