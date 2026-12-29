@@ -502,7 +502,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
     entry.lastEventAt = Date.now();
     entry.detachHandler = entry.handler.attach(sock);
     sock.ev.on('creds.update', saveCreds);
-    sock.ev.on('messages.upsert', ({ messages, type }) => { entry.lastEventAt = Date.now(); entry.msgCache = entry.msgCache || new Map(); for (const m of messages || []) { if (m.key?.id && m.message) entry.msgCache.set(m.key.id, m.message); } while (entry.msgCache.size > 500) entry.msgCache.delete(entry.msgCache.keys().next().value); entry.lastInboundAt = Date.now(); entry.debugMsgs = [...(entry.debugMsgs || []), ...(messages || []).map((m) => ({ type, fromMe: Boolean(m.key?.fromMe), jid: String(m.key?.remoteJid || '').slice(-12), text: String(m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 20), at: new Date().toISOString() }))].slice(-10); });
+    sock.ev.on('messages.upsert', ({ messages, type }) => { entry.lastEventAt = Date.now(); entry.lastInboundAt = Date.now(); entry.msgCache = entry.msgCache || new Map(); for (const m of messages || []) { if (m.key?.id && m.message) entry.msgCache.set(m.key.id, m.message); } while (entry.msgCache.size > 500) entry.msgCache.delete(entry.msgCache.keys().next().value); entry.lastInboundAt = Date.now(); entry.debugMsgs = [...(entry.debugMsgs || []), ...(messages || []).map((m) => ({ type, fromMe: Boolean(m.key?.fromMe), jid: String(m.key?.remoteJid || '').slice(-12), text: String(m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 20), at: new Date().toISOString() }))].slice(-10); });
 
     sock.ev.on('connection.update', (update) => {
       if (entry.sock !== sock) return; // stale socket
@@ -525,7 +525,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       if (connection === 'connecting') logEvent('info', `socket connecting for …${tail4(number)}`, { number: tail4(number) });
       if (connection === 'open') {
         if (entry.pairHeartbeat) { clearInterval(entry.pairHeartbeat); entry.pairHeartbeat = null; }
-        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { sock.ev.flush(); } catch { /* ignore */ } } }, 8000); entry.pendingFlushTimer.unref?.();
+        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { sock.end(new Error('pending-timeout')); } catch { /* ignore */ } } }, 8000); entry.pendingFlushTimer.unref?.();
         logEvent('info', `socket OPEN (paired/online) for …${tail4(number)}`, { number: tail4(number) });
         entry.status = 'online';
         entry.code = null;
