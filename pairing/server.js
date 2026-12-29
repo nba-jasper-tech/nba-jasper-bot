@@ -525,7 +525,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       if (connection === 'connecting') logEvent('info', `socket connecting for …${tail4(number)}`, { number: tail4(number) });
       if (connection === 'open') {
         if (entry.pairHeartbeat) { clearInterval(entry.pairHeartbeat); entry.pairHeartbeat = null; }
-        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { sock.end(new Error('pending-timeout')); } catch { /* ignore */ } } }, 8000); entry.pendingFlushTimer.unref?.();
+        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { sock.end(new Error('pending-timeout')); } catch { /* ignore */ } } }, 25000); entry.pendingFlushTimer.unref?.();
         logEvent('info', `socket OPEN (paired/online) for …${tail4(number)}`, { number: tail4(number) });
         entry.status = 'online';
         entry.code = null;
@@ -726,7 +726,7 @@ const watchdog = setInterval(() => {
     if (['code_ready', 'qr_ready'].includes(entry.status) && entry.pairExpiresAt > now) continue; // user entering code
     if (entry.starting || entry.reconnect?.pending) continue;
     const wsState = entry.sock?.ws?.readyState; // 1 = OPEN
-    const stale = now - (entry.lastInboundAt || entry.lastEventAt || 0) > 5 * 60 * 1000 && now - (entry.lastOpenAt || 0) > 5 * 60 * 1000;
+    const stale = (now - (entry.lastEventAt || 0) > 90 * 1000 || (entry.lastInboundAt && now - entry.lastInboundAt > 3 * 60 * 1000)) && now - (entry.lastOpenAt || 0) > 90 * 1000;
     if (entry.sock && wsState !== undefined && true /* OPEN-but-deaf also revives */ && stale) {
       console.log(`🐕 Watchdog: session ${number.slice(-4)} stale, reconnecting...`);
       entry.status = 'reconnecting';
