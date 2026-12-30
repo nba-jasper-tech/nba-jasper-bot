@@ -727,7 +727,7 @@ const watchdog = setInterval(() => {
     const _stubStale = entry.lastStubAt && now - entry.lastStubAt > 90 * 1000 && (!entry.lastInboundAt || entry.lastInboundAt < entry.lastStubAt); (globalThis.__wd ||= {})[String(number).slice(-4)] = { starting: !!entry.starting, pending: !!entry.reconnect?.pending, ws: entry.sock?.ws?.readyState ?? null, stubAgeSec: entry.lastStubAt ? Math.round((now - entry.lastStubAt) / 1000) : null, inboundAgeSec: entry.lastInboundAt ? Math.round((now - entry.lastInboundAt) / 1000) : null, openAgeSec: entry.lastOpenAt ? Math.round((now - entry.lastOpenAt) / 1000) : null }; if ((entry.starting || entry.reconnect?.pending) && !(entry.status === 'online' && _stubStale)) continue; if (entry.status === 'online') entry.starting = null;
     const wsState = entry.sock?.ws?.readyState; // 1 = OPEN
     const stale = ((entry.status === 'online' && wsState !== undefined && wsState !== 1) || (entry.lastStubAt && now - entry.lastStubAt > 90 * 1000 && (!entry.lastInboundAt || entry.lastInboundAt < entry.lastStubAt))) && now - (entry.lastOpenAt || 0) > 90 * 1000;
-    if (entry.sock && wsState !== undefined && true /* OPEN-but-deaf also revives */ && stale) {
+    if (entry.sock && stale) { (globalThis.__htrace ||= []).push('watchdog:fire:' + String(number).slice(-4)); entry.lastStubAt = 0;
       console.log(`🐕 Watchdog: session ${number.slice(-4)} stale, reconnecting...`);
       entry.status = 'reconnecting';
       closeEntrySocket(entry);
