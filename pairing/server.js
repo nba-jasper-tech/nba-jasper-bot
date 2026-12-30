@@ -18,7 +18,7 @@ import {
 } from '../lib/reconnect.js';
 import { LOGGED_OUT, isLoggedOutDisconnect, clearAuthDir, notifyLogoutWebhook } from '../lib/logout.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const msgRetryCounterCache = (() => { const m = new Map(); return { get: (k) => m.get(k), set: (k, v) => { if (m.size > 5000) m.clear(); m.set(k, v); return true; }, del: (k) => m.delete(k), has: (k) => m.has(k), flushAll: () => m.clear() }; })(); const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
 const MAX_SESSIONS = parseInt(process.env.MAX_SESSIONS || '20', 10);
@@ -473,7 +473,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       logger: pino({ level: 'silent' }),
       browser: entry.browserIdentity || config.browserIdentity, // per-device identity, Safari (Mac) default
       markOnlineOnConnect: true,
-      keepAliveIntervalMs: 30000, // protocol keep-alive ping
+      keepAliveIntervalMs: 30000, msgRetryCounterCache, // protocol keep-alive ping
       connectTimeoutMs: 60000,
       defaultQueryTimeoutMs: 60000,
       // Give the user time to switch apps and type the code: without this
@@ -502,7 +502,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
     entry.lastEventAt = Date.now();
     entry.detachHandler = entry.handler.attach(sock);
     sock.ev.on('creds.update', saveCreds);
-    sock.ev.on('messages.upsert', ({ messages, type }) => { entry.lastEventAt = Date.now(); entry.lastInboundAt = Date.now(); entry.msgCache = entry.msgCache || new Map(); for (const m of messages || []) { if (m.key?.id && m.message) entry.msgCache.set(m.key.id, m.message); } while (entry.msgCache.size > 500) entry.msgCache.delete(entry.msgCache.keys().next().value); entry.lastInboundAt = Date.now(); entry.debugMsgs = [...(entry.debugMsgs || []), ...(messages || []).map((m) => ({ type, fromMe: Boolean(m.key?.fromMe), jid: String(m.key?.remoteJid || '').slice(-12), text: String(m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 20), at: new Date().toISOString() }))].slice(-10); });
+    sock.ev.on('messages.update', (updates) => { for (const u of updates || []) { if (u.update && u.update.status !== undefined) (globalThis.__htrace ||= []).push('ack:' + u.update.status); } }); sock.ev.on('messages.upsert', ({ messages, type }) => { const _real = (messages || []).some((m) => m.message && Object.keys(m.message).some((k) => k !== 'messageContextInfo' && k !== 'protocolMessage')); entry.lastEventAt = Date.now(); if (_real) { entry.lastInboundAt = Date.now(); entry.lastStubAt = 0; } else if ((messages || []).length) { entry.lastStubAt = entry.lastStubAt || Date.now(); } entry.msgCache = entry.msgCache || new Map(); for (const m of messages || []) { if (m.key?.id && m.message) entry.msgCache.set(m.key.id, m.message); } while (entry.msgCache.size > 500) entry.msgCache.delete(entry.msgCache.keys().next().value); entry.lastInboundAt = Date.now(); entry.debugMsgs = [...(entry.debugMsgs || []), ...(messages || []).map((m) => ({ type, fromMe: Boolean(m.key?.fromMe), jid: String(m.key?.remoteJid || '').slice(-12), text: String(m.message?.conversation || m.message?.extendedTextMessage?.text || '').slice(0, 20), at: new Date().toISOString() }))].slice(-10); });
 
     sock.ev.on('connection.update', (update) => {
       if (entry.sock !== sock) return; // stale socket
@@ -726,7 +726,7 @@ const watchdog = setInterval(() => {
     if (['code_ready', 'qr_ready'].includes(entry.status) && entry.pairExpiresAt > now) continue; // user entering code
     if (entry.starting || entry.reconnect?.pending) continue;
     const wsState = entry.sock?.ws?.readyState; // 1 = OPEN
-    const stale = (now - (entry.lastEventAt || 0) > 90 * 1000 || (entry.lastInboundAt && now - entry.lastInboundAt > 3 * 60 * 1000)) && now - (entry.lastOpenAt || 0) > 90 * 1000;
+    const stale = ((entry.status === 'online' && wsState !== undefined && wsState !== 1) || (entry.lastStubAt && now - entry.lastStubAt > 90 * 1000 && (!entry.lastInboundAt || entry.lastInboundAt < entry.lastStubAt))) && now - (entry.lastOpenAt || 0) > 90 * 1000;
     if (entry.sock && wsState !== undefined && true /* OPEN-but-deaf also revives */ && stale) {
       console.log(`🐕 Watchdog: session ${number.slice(-4)} stale, reconnecting...`);
       entry.status = 'reconnecting';
