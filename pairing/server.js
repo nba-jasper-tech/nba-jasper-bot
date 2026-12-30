@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } from '@whiskeysockets/baileys';
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, makeCacheableSignalKeyStore } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import QRCode from 'qrcode';
 import { allCommands, categories, menuText } from '../commands/index.js';
@@ -469,10 +469,10 @@ async function startSession(number, { requestCode = false, requestQr = false, br
     const { state, saveCreds } = await useMultiFileAuthState(authDir);
     const sock = makeWASocket({
       version: await waVersion(),
-      auth: state,
+      auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' })) },
       logger: pino({ level: 'silent' }),
       browser: entry.browserIdentity || config.browserIdentity, // per-device identity, Safari (Mac) default
-      markOnlineOnConnect: true,
+      markOnlineOnConnect: false,
       keepAliveIntervalMs: 30000, msgRetryCounterCache, // protocol keep-alive ping
       connectTimeoutMs: 60000,
       defaultQueryTimeoutMs: 60000,
@@ -525,7 +525,7 @@ async function startSession(number, { requestCode = false, requestQr = false, br
       if (connection === 'connecting') logEvent('info', `socket connecting for …${tail4(number)}`, { number: tail4(number) });
       if (connection === 'open') {
         if (entry.pairHeartbeat) { clearInterval(entry.pairHeartbeat); entry.pairHeartbeat = null; }
-        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { (globalThis.__htrace ||= []).push('pending:timeout-noend'); } catch { /* ignore */ } } }, 25000); entry.pendingFlushTimer.unref?.();
+        entry.pairRestarts = 0; entry.receivedPendingNotifications = false; sock.sendPresenceUpdate('available').catch(() => {}); if (entry.pendingFlushTimer) clearTimeout(entry.pendingFlushTimer); entry.pendingFlushTimer = setTimeout(() => { entry.pendingFlushTimer = null; if (entry.sock === sock && !entry.receivedPendingNotifications) { logEvent('info', 'no pending notifications 25s after open; flushing event buffer', { number: tail4(number) }); try { (globalThis.__htrace ||= []).push('pending:timeout-noend'); try { sock.ev?.flush?.(); } catch {} try { const _r = sock.sendNode?.({ tag: 'ib', attrs: {}, content: [{ tag: 'offline_batch', attrs: { count: '100' } }] }); _r?.catch?.(() => {}); (globalThis.__htrace ||= []).push('offline:nudge'); } catch {} } catch { /* ignore */ } } }, 25000); entry.pendingFlushTimer.unref?.();
         logEvent('info', `socket OPEN (paired/online) for …${tail4(number)}`, { number: tail4(number) });
         entry.status = 'online';
         entry.code = null;
